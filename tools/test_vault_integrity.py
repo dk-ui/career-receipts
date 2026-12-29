@@ -50,6 +50,28 @@ class IntegrityTest(unittest.TestCase):
         self.write("sub/a.py", "")
         self.assertEqual(self.kinds(), {("index-missing", "sub"), ("readme-missing", "sub")})
 
+    def test_body_link_to_missing_file_is_reported(self):
+        self.healthy_root("| [`note.md`](note.md) | x |\n")
+        self.write("note.md", FM.format(t="doc") + "See [gone](gone.md) and [ok](README.md).\n")
+        self.assertEqual(self.kinds(), {("dead-body-link", "note.md")})
+
+    def test_root_relative_link_from_subfolder_is_reported(self):
+        # sub/README.md linking "README.md" means sub/README.md; linking "other.md"
+        # when only the root has other.md is dead for an agent.
+        self.healthy_root("| [`other.md`](other.md) | x |\n| [sub/](sub/) | x |\n")
+        self.write("other.md", FM.format(t="doc"))
+        self.write("sub/README.md", FM.format(t="readme") + "[rules](other.md)\n")
+        self.write("sub/index.md", FM.format(t="manifest") + "[`README.md`](README.md)\n")
+        self.assertEqual(self.kinds(), {("dead-body-link", "sub/README.md")})
+
+    def test_links_to_ignored_paths_and_code_are_not_reported(self):
+        self.healthy_root("| [`note.md`](note.md) | x |\n")
+        self.write(".gitignore", "local/\n")
+        self.write("local/site.html", "")  # on disk, ignored: a deliberate local pointer
+        self.write("note.md", FM.format(t="doc")
+                   + "[site](local/) `[x](nope.md)`\n```\n[y](nope.md)\n```\n[web](https://x.y)\n")
+        self.assertEqual(self.kinds(), set())
+
     def test_backtick_names_and_paren_links_count_as_registered(self):
         self.healthy_root("| `a.png` | x |\n| [`b (1).png`](b (1).png) | x |\n| `sub/` | x |\n")
         self.write("a.png", "")

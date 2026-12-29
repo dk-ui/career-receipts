@@ -47,8 +47,10 @@ SKIP_HEADINGS = {"core competencies", "skills", "education", "certifications"}
 MONTHS = r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
 NOISE_PATTERNS = [
     re.compile(rf"(?:{MONTHS})\w*\s+\d{{4}}"),      # Aug 2022
-    re.compile(r"\b(?:19|20)\d{2}\b"),               # bare years
-    re.compile(r"\b\d{3}-\d{3}-\d{4}\b"),            # phone
+    re.compile(r"\S+@\S+|https?://\S+|\b(?:[\w-]+\.)+[a-z]{2,}/\S*", re.I),   # email, link
+    re.compile(r"\+\d{1,3}[\d ().-]{7,}\d"),        # phone with a country code
+    re.compile(r"(?:\(\d{3}\)\s*|\b\d{3}[-.\s])\d{3}[-.\s]\d{4}\b"),   # US phone
+    re.compile(r",\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?\b"),   # City, ST 12345
     re.compile(r"\b[A-Z][A-Za-z]*-?\d+(?:\.\d+)?\b"),  # names fused to digits: GPT-4, Q3, H1
     re.compile(r"\bB2B\b|\bB2C\b", re.I),        # not a quantity
     # Tenure and team size: true, low-risk, and rarely asked for proof. Flagging them
@@ -56,6 +58,9 @@ NOISE_PATTERNS = [
     re.compile(r"\b\d+\+?\s*(?:years?|yrs?)\b", re.I),
     re.compile(r"\bteam\s+of\s+\d+\b|\b\d+[- ](?:person|people)\b", re.I),
 ]
+
+CONTACT = re.compile(r"\*\*(?:e-?mail|phone|mobile|cell|tel|location|address|linkedin|github|website|"
+                     r"portfolio|web|contact)\b[^*]*(?::\*\*|\*\*\s*:)", re.I)
 
 # A number as it appears in prose: optional $, digits with separators, optional
 # decimal, optional K/M/B/x/%/+ suffix.
@@ -67,15 +72,33 @@ def normalize(tok: str) -> str:
     return re.sub(r"[\s,$+]", "", tok).lower().rstrip(".")
 
 
+YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
+
+
+def year_or_count(m) -> str:
+    """Blank a year, but keep a count or amount that happens to look like one."""
+    before, after = m.string[:m.start()], m.string[m.end():]
+    if re.search(r"[$€£]\s*$", before) or re.match(r"\s?(?:%|\+|[KMB]\b)", after):
+        return m.group()
+    if int(m.group()) % 50 == 0:   # round numbers are usually counts: "2000 new customers"
+        dated = re.search(r"\b(?:in|since|during|until|the|year)\s+$", before, re.I)
+        counted = re.match(r"(?:\s+[a-z-]+){0,2}\s+[a-z]+s\b", after)
+    else:                          # others are usually years: "the 2022 sales kickoff"
+        dated = re.search(r"(?:\b(?:in|since|from|to|by|until|during|through|the|for)\s+|[-–—/(]\s*)$",
+                          before, re.I)
+        counted = re.match(r"\s+[a-z]+s\b", after)
+    return m.group() if counted and not dated else " "
+
+
 def strip_noise(line: str) -> str:
     for pat in NOISE_PATTERNS:
         line = pat.sub(" ", line)
-    return line
+    return YEAR.sub(year_or_count, re.sub(r"^[-*+]\s+", "", line))
 
 
 def claims_from_cv(path: Path):
     """Yield (line_number, raw_line, [normalized numbers]) for claim-bearing lines."""
-    heading = ""
+    heading, in_sections = "", False
     lines = path.read_text(encoding="utf-8").splitlines()
     start = 0
     if lines and lines[0].strip() == "---":            # skip YAML frontmatter
@@ -86,6 +109,7 @@ def claims_from_cv(path: Path):
     for i, raw in enumerate(lines[start:], start + 1):
         line = raw.strip()
         if line.startswith("#"):
+            in_sections = in_sections or line.startswith("##")
             heading = line.lstrip("#").strip().lower()
             continue
         if heading in SKIP_HEADINGS:
@@ -94,7 +118,8 @@ def claims_from_cv(path: Path):
         # italic company descriptor lines under each role heading.
         if not line or line.startswith("*") and line.endswith("*"):
             continue
-        if line.startswith("**") and line.count("**") == 2 and ":" in line[:40]:
+        # Only where contact details go: "**Contact center:** cut waits 40%" is a claim.
+        if CONTACT.match(line) and (not in_sections or "contact" in heading):
             continue  # contact block
         found = [normalize(m.group()) for m in NUMBER.finditer(strip_noise(line))]
         found = [f for f in found if f and any(c.isdigit() for c in f)]

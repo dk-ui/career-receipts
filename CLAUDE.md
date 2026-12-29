@@ -30,6 +30,25 @@ first **pulls back** fact corrections (career-ops logs them to `data/vault-corre
 sent cover letters and the tracker, then **pushes** a rebuilt CV. Never push without
 pulling first, or their fixes get erased.
 
+## Three rules that happen in the same turn
+
+1. **A correction fixes every copy.** When the owner corrects a fact about themselves, search
+   the whole vault (and `career-ops/` if installed), fix each copy, and add a line to
+   `career-ops/data/vault-corrections.md` if that folder exists. Don't wait for a sync.
+2. **A failed result fixes the playbook.** Run a skill's **Done when** checks before saying
+   it's done. If one fails, or the owner corrects the result, fix the output, then fix the
+   step that allowed it and log it under that skill's **Fixes**.
+3. **A new lasting fact gets written down** before the turn ends. Changing facts (offers,
+   interview dates, decisions, who said what) go in a `facts.md`: `job-search/facts.md` for
+   the job search, `chapters/<slug>/facts.md` for one job. Create it, and its `index.md` row,
+   when the first such fact arrives.
+
+**Using `facts.md`.** One line per fact: `- The fact *(YYYY-MM-DD, source)*`, where the source
+is "their word", "email", or a file link. Read it before answering about a decision, person,
+date or status. Never delete a changed fact: mark the old line `replaced YYYY-MM-DD` and add
+the new one. Record what the owner said and what lasts, not drafts or advice. Before saying
+something isn't in the vault, search for it (`grep -ri`).
+
 ## Layout
 
 | Path | What lives there |
@@ -42,7 +61,7 @@ pulling first, or their fixes get erased.
 | `cv.md` | The live CV, built by `sync-cv`. Created on the first sync. If career-ops is installed, the live CV is `career-ops/cv.md` instead |
 | `resumes/` | Every past resume version, dated. History, not the working copy |
 | `cover-letters/` | Every letter sent, named `YYYY-MM-DD-company.ext` |
-| `job-search/` | `cv-last-sync.md` (the CV as last built), plus career-ops' tracker snapshot if installed |
+| `job-search/` | `cv-last-sync.md` (the CV as last built), `facts.md` once there are offers, dates or decisions to track, plus career-ops' tracker snapshot if installed |
 | `MANIFEST.md` | Generated map of the whole vault. **Read this first when orienting**, never hand-edit it |
 | `tools/` | The scripts behind the gates below, and their tests |
 | `examples/` | A **fictional** filled-in sample vault, for showing the owner the finished state. Not their data: never read it as theirs, never file into it. `setup-vault` offers to delete it |
@@ -116,7 +135,8 @@ private, before anything leaves the machine.
    Run it after every sync and before the owner sends anything with numbers in it.
 
 `tools/vault_integrity.py` is advisory and not in the hook: it reports files on disk that no
-`index.md` registers, missing README/index pairs, and frontmatter breaks. Run it after filing.
+`index.md` registers, missing README/index pairs, links to files that don't exist, and
+frontmatter breaks. Run it after filing.
 `python3 -m unittest discover tools` runs the tools' own tests.
 
 The hooks only fire if `git config core.hooksPath .githooks` was run. It's a local setting,
@@ -158,7 +178,8 @@ Ask before spending the owner's money, every time.
 ## Boundaries
 
 - **`career-ops/`**, if installed, is its own git repo. Read and write it only through the
-  `sync-career-ops` skill, or when the owner is working on a job search. Follow its own
+  `sync-career-ops` skill, when the owner is working on a job search, or to
+  apply a correction (rule 1 above). Follow its own
   `AGENTS.md` and `DATA_CONTRACT.md` when you're inside it. Never commit it from here. The
   one system-adjacent edit sync makes is a marked block in `modes/_custom.md`, a user-layer
   file that career-ops' updater never touches.
@@ -173,8 +194,9 @@ Ask before spending the owner's money, every time.
 
 | Skill | When |
 |-------|------|
-| `setup-vault` | First run (fast start), "what's next" (deepen, one step per session), or missing prerequisites |
+| `setup-vault` | First run (fast start), "what's next" (deepen, one step per session), "add the job-search engine", or missing prerequisites |
 | `file-inbox` | Anything is in `inbox/`, or the owner shares a file or photo in chat |
 | `add-chapter` | A job, project, degree or venture has no folder yet |
 | `sync-cv` | "Update my CV", "sync my CV", or after new work is filed. Rebuilds `cv.md` from the vault |
 | `sync-career-ops` | Only if career-ops is installed: "sync", after a job-search session. Pulls back from career-ops, then pushes a CV built by the `sync-cv` rules |
+| `leave-role` | An offer is close, notice is planned, or a layoff or separation agreement arrives |

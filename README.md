@@ -131,7 +131,7 @@ time: your work history, your old files, a private backup, prep for your next re
 
 Then open the folder in VS Code and say `set me up`.
 
-No clone at all? [SETUP-PROMPT.md](SETUP-PROMPT.md) builds the same vault from one prompt in
+No clone at all? [SETUP-PROMPT.md](SETUP-PROMPT.md) builds the core vault from one prompt in
 an empty folder.
 </details>
 
@@ -142,6 +142,8 @@ an empty folder.
 | `set me up` | First-time setup, about 15 minutes |
 | `file my inbox` | Everything in `inbox/` gets named, filed, described and checked off |
 | `update my CV` | Your CV is rebuilt from the vault, and any number without proof is flagged |
+| `add the job-search engine` | Finds openings, scores them against your background and tailors your CV to each one |
+| `I'm leaving` | A checklist for leaving a job: references, proof, pay and paperwork, before you lose access |
 | `what's next` | One step deeper: history, old files, backup, review prep |
 | Just tell it | "I led the move to the new scheduling system last spring" gets written into the right chapter |
 
@@ -207,7 +209,7 @@ include it.
 <details>
 <summary><b>Can it help me apply for jobs?</b></summary>
 
-Yes, optionally. When you're looking, setup can add
+Yes, optionally. Tell Claude during setup that you're job hunting and it offers to add
 [career-ops](https://github.com/santifer/career-ops), an open-source job-search engine. It
 scores postings against your background and tailors a CV for each one, using only proven
 numbers from your vault.
@@ -236,7 +238,7 @@ numbers from your vault.
 ├── resumes/  cover-letters/  job-search/
 ├── tools/                 privacy check, generators, claims check, tests (Python, no installs)
 ├── .githooks/             the checks that run before every save and upload
-├── .claude/skills/        setup-vault, file-inbox, add-chapter, sync-cv, sync-career-ops
+├── .claude/skills/        setup-vault, file-inbox, add-chapter, sync-cv, sync-career-ops, leave-role
 ├── examples/sample-vault/ a fictional filled-in vault (removed at setup)
 └── SETUP-PROMPT.md        build it from one prompt instead
 ```

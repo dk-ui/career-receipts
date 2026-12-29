@@ -39,6 +39,14 @@ class ClaimsCheck(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("gap only: 15%", r.stdout)
 
+    def test_plain_contact_lines_are_not_claims(self):
+        for line in ("Jacksonville, FL 32256 | (904) 555-1234", "904.555.1234 | sam99@example.com",
+                     "+44 20 7946 0958 | linkedin.com/in/sam-4821"):
+            self.assertEqual(run(line + "\n").returncode, 0, line)
+
+    def test_claim_beside_contact_details_is_still_reported(self):
+        self.assertEqual(run("(904) 555-1234 | grew sales 77%\n").returncode, 1)
+
     def test_skills_and_education_are_not_claims(self):
         self.assertEqual(run("## Skills\n\nSQL, 10 years of Excel\n\n## Education\n\nB.S., 2016\n").returncode, 0)
 

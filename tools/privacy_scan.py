@@ -40,16 +40,28 @@ TEXT_EXTS = {".md", ".txt", ".csv", ".tsv", ".json", ".yml", ".yaml"}
 
 # \b matters: without it, a label hiding inside an ordinary word ("protein",
 # "basin", "handled") followed by a number was reported as an ID.
-LABEL_ID = r"\b(?:acct|account|routing|aba|iban|passport|driver'?s?\s*licen[cs]e|dl|student\s*id|member\s*id|ssn|sin|tax\s*id|ein|itin)"
+LABEL_ID = r"\b(?:acct|account|routing|aba|iban|passport|driver'?s?\s*licen[cs]e|dl|student\s*id|member\s*id|ssn|social\s*security|sin|tax\s*id|ein|itin)"
+# "account 2019-2021" is a date range on a resume, not an account number.
+NOT_YEARS = r"(?!(?:19|20)\d{2}\s*(?:[-–—]|to\b)\s*(?:(?:19|20)?\d{2}\b|present|current|now))"
+MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
 RULES = [
     (re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "looks like a Social Security number"),
-    (re.compile(LABEL_ID + r"\s*(?:no\.?|num(?:ber)?|#)?\s*[:#]?\s*[A-Z]{0,3}\d[\d\s-]{4,}", re.I),
+    # A label plus "number", ":" or "#": any run of digits, however it is spaced.
+    (re.compile(LABEL_ID + r"\s*(?:(?:no\.?|num(?:ber)?)\s*(?:is\b|[:#=])?|(?:is\b|[:#=]))\s*"
+                + NOT_YEARS + r"[A-Z]{0,3}\d[\d\s-]{4,}", re.I),
+     "labeled ID or account number"),
+    # A bare label: only a long unbroken number, or the usual spaced groupings.
+    (re.compile(LABEL_ID + r"\s+" + NOT_YEARS + r"(?:[A-Z]{0,3}\d[\d-]{5,}|\d{4}(?:\s\d{4}){2,}|"
+                r"\d{3}\s\d{2}\s\d{4}\b|\d{3}\s\d{3}\s\d{3}\b)", re.I),
      "labeled ID or account number"),
     (re.compile(r"(?:x{3,}|\*{3,}|·{3,}|•{3,})\s*\d{3,}", re.I), "masked card or account number"),
     (re.compile(r"\b(?:card|account|acct|visa|mastercard|amex)\b[^.\n]{0,20}?\bending\s+(?:in\s+)?\d{4}\b", re.I),
      "card or account last four"),
-    (re.compile(r"\b(?:dob|date\s+of\s+birth|born\s+on)\s*[:\-]?\s*\S*\d", re.I), "date of birth"),
+    (re.compile(r"\b(?:dob|date\s+of\s+birth|birth\s*date|born\s+on)\b\s*(?:is\b|[:\-])?\s*(?:the\s+)?"
+                r"(?:\d{1,4}[/.\-]\d|\d{1,4}\s\d{1,2}\s\d{2,4}\b|\d{6,8}\b|(?:19|20)\d{2}\b|" + MONTH + r"\s+\d|"
+                r"\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?" + MONTH + r"\b)", re.I), "date of birth"),
 ]
+URL = re.compile(r"https?://\S+")   # long post and job IDs in links often pass the card check
 CARD = re.compile(r"\b(?:\d[ -]?){13,19}\b")
 
 
@@ -71,7 +83,7 @@ def scan_text(path: str, text: str) -> list[tuple[str, int, str]]:
         for pat, why in RULES:
             if pat.search(line):
                 hits.append((path, n, why))
-        for m in CARD.finditer(line):
+        for m in CARD.finditer(URL.sub(" ", line)):
             digits = re.sub(r"\D", "", m.group())
             if 13 <= len(digits) <= 19 and luhn_ok(digits) and len(set(digits)) > 1:
                 hits.append((path, n, "looks like a payment card number"))

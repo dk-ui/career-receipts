@@ -39,6 +39,9 @@ updates.
 
 ## 1. Pull back
 
+**Every sync runs this section, including a CV-only pass.** Skipping it leaves the tracker
+backup and sent letters out of date without anyone noticing.
+
 **Corrections.** Read `career-ops/data/vault-corrections.md`. Apply each unapplied line to
 the vault, wherever that fact belongs: a chapter README, `profile/README.md`, or
 `evidence-ledger.md`. A new number they state becomes a ledger row (🔵 self-attested unless
@@ -89,17 +92,17 @@ file as optional.
 
 ## 5. Profile pre-fill (first sync only, or when targets change)
 
-If `career-ops/config/profile.yml` or `career-ops/modes/_profile.md` are missing or still
-template content (`node doctor.mjs --json` lists them under `missing` / `unpersonalized`),
-draft them from `profile/README.md`: name, contact, location, target roles, comp range,
-archetypes, deal-breakers. Follow the structure of `config/profile.example.yml` and
-`modes/_profile.template.md`. **Leave `spend_tier` at `standard`** unless the owner chose
-otherwise. Also set `title_filter.positive` in `portals.yml` to their target titles, if that
-file exists.
+If `node doctor.mjs --json` lists `config/profile.yml`, `portals.yml`, `modes/_profile.md` or
+`modes/_brief.md` under `missing` or `unpersonalized`, fill them in from `profile/README.md`:
+name, contact, location, target roles, pay range, deal-breakers. Follow
+`career-ops/modes/_onboarding.md` Steps 2, 3 and 6, and write the two YAML files with its
+`onboard-write.mjs` command, never by hand. Target titles go in as `portals.positive`.
+**Leave `spend_tier` at `standard`** unless the owner chose otherwise.
 
 ## 6. Source documents
 
-Copy (don't move) the newest resume into `career-ops/documents/cv/` and the LinkedIn PDF, if
+Create the folders if they're missing (`mkdir -p career-ops/documents/cv
+career-ops/documents/linkedin`). Copy (don't move) the newest resume into `career-ops/documents/cv/` and the LinkedIn PDF, if
 filed, into `career-ops/documents/linkedin/`. career-ops can't read `.docx`, so for a Word
 resume put a text copy there instead (`textutil -convert txt -output <dest>.txt <file>`). career-ops' own `intake` mode can then
 cross-check them. Those folders are gitignored inside career-ops.
@@ -128,8 +131,7 @@ Every number on the CV should have a ledger row. For each one listed: add the ro
 artifact), or drop the number from the CV. Also report the ledger's open 🔴 gaps, since those
 are the highest-value files to go find.
 
-Then, inside career-ops: `node doctor.mjs --json` and, if present,
-`npm run cv:verify-facts`. Fix what they flag.
+Then, inside career-ops: `node doctor.mjs --json`. Fix what it flags.
 
 ## 9. Save
 
@@ -139,3 +141,17 @@ career-ops. Its user files are gitignored by design, which is why step 1 snapsho
 
 Tell the owner in a few lines: what came back from career-ops, what changed on the CV, any
 numbers you dropped and why, and the top gap worth closing.
+
+## Done when
+
+- [ ] Step 1 ran, even on a CV-only pass: corrections applied, sent letters copied, and
+      `job-search/applications.md` matches `career-ops/data/applications.md`.
+- [ ] `python3 tools/claims_check.py` lists no number on the CV.
+- [ ] `job-search/cv-last-sync.md` matches `career-ops/cv.md`. (Saving adds a `---` block to the
+      top of the vault's copies. Ignore that block here and in step 1's comparison.)
+- [ ] The counts in `job-search/README.md` match the tracker.
+
+## Fixes
+
+When a check above fails, or the owner corrects the result, fix this playbook in the same turn:
+change the step that let it happen, and log one line here (newest first).

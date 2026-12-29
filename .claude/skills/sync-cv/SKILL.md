@@ -71,3 +71,15 @@ are the highest-value files to go find.
 Commit (`sync: cv rebuilt, <what changed>`), and `git push` if a private `origin` exists.
 Tell the owner in a few lines: what changed on the CV, any numbers you dropped and why, and
 the single most valuable 🔴 gap to go find.
+
+## Done when
+
+- [ ] `python3 tools/claims_check.py` lists no number on the CV.
+- [ ] `job-search/cv-last-sync.md` matches the live CV (ignore the `---` block saving adds on top).
+- [ ] No fact the owner had changed by hand was lost (step 1).
+- [ ] Every job title, employer and date matches its chapter.
+
+## Fixes
+
+When a check above fails, or the owner corrects the result, fix this playbook in the same turn:
+change the step that let it happen, and log one line here (newest first).

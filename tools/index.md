@@ -17,6 +17,7 @@ Gate scripts and their tests.
 | `gen_manifest.py` | `MANIFEST.md` generator and checker |
 | `claims_check.py` | CV numbers vs the evidence ledger |
 | `vault_integrity.py` | Index vs disk, frontmatter contract |
+| `test_add_frontmatter.py` | Tests: `updated:` follows a file's commits |
 | `test_privacy_scan.py` | Tests: what the gate blocks and lets through |
 | `test_claims_check.py` | Tests: unsourced and 🔴-only CV numbers are reported |
 | `test_gen_manifest.py` | Tests: manifest describes git, not the disk |

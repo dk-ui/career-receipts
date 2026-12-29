@@ -20,7 +20,8 @@ fi
 # Re-adding every modified file would sweep unrelated half-done edits into this commit.
 STAGED_MD="$(git diff --cached --name-only --diff-filter=ACM -- '*.md')"
 
-python3 tools/add_frontmatter.py
+# --stamp-staged: files in this commit get today's date in `updated:`.
+python3 tools/add_frontmatter.py --stamp-staged
 
 # Re-stage before gen_manifest: it reads the git index, so the index must already
 # hold the refreshed `links:` or the manifest is built from stale ones.

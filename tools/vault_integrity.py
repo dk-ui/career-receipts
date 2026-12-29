@@ -43,7 +43,7 @@ FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 
 # Severity order for the report: structure first, then registration, then metadata.
 ORDER = ["index-missing", "readme-missing", "corrupt-index", "indexed-entry-missing",
-         "subfolder-not-indexed", "file-not-indexed", "asset-not-indexed"]
+         "subfolder-not-indexed", "file-not-indexed", "asset-not-indexed", "dead-body-link"]
 
 
 def tracked_files(root):
@@ -145,6 +145,62 @@ def check_folder(root, d, names, subdirs):
     return out
 
 
+# Body links that resolve in career-ops, not here: the tracker snapshot's report links.
+EXTERNAL_LINK_PREFIXES = {"job-search/applications.md": ("reports/", "../reports/")}
+CODE_FENCE = re.compile(r"```.*?```", re.S)
+INLINE_CODE = re.compile(r"`[^`\n]*`")
+
+
+def all_paths(root: str) -> tuple[set[str], set[str]]:
+    """Every tracked or untracked-not-ignored file, dotfolders included, plus every
+    directory above one. Links resolve against git, never the disk (see CLAUDE.md)."""
+    out = subprocess.run(["git", "-C", root, "ls-files", "-co", "--exclude-standard"],
+                         capture_output=True, text=True, check=True).stdout
+    files = {f for f in out.split("\n") if f}
+    dirs = {str(parent) for f in files for parent in PurePosixPath(f).parents if str(parent) != "."}
+    return files, dirs
+
+
+def local_only(root: str, paths: list[str]) -> set[str]:
+    """Paths that exist on this machine but .gitignore keeps out of git: career-ops/
+    for example, linked on purpose. Both conditions are
+    needed: inbox/* is ignored too, and a link into it that names a missing file is dead."""
+    paths = [p for p in paths if os.path.exists(os.path.join(root, p))]
+    if not paths:
+        return set()
+    res = subprocess.run(["git", "-C", root, "check-ignore", "--no-index", "--stdin"],
+                         input="\n".join(paths), capture_output=True, text=True)
+    return {p.rstrip("/") for p in res.stdout.split("\n") if p}
+
+
+def body_link_targets(text: str) -> list[str]:
+    body = INLINE_CODE.sub("", CODE_FENCE.sub("", text))
+    targets = []
+    for raw in LINK.findall(body):
+        target = raw.split("#")[0].strip()
+        if target and "*" not in target and not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
+            targets.append(target)
+    return targets
+
+
+def check_body_links(root: str, md_files: list[str]) -> list[tuple[str, str, str]]:
+    """A link an agent follows must resolve relative to the file it sits in.
+    add_frontmatter.py drops unresolved links silently and gen_manifest.py only checks
+    the links: lists, so without this a dead body link is invisible to every check."""
+    files, dirs = all_paths(root)
+    unresolved = []
+    for f in md_files:
+        skip = EXTERNAL_LINK_PREFIXES.get(f, ())
+        for target in body_link_targets(read(root, f)):
+            if target.startswith(skip):
+                continue
+            joined = os.path.normpath(os.path.join(os.path.dirname(f), target)).rstrip("/")
+            if joined not in files and joined not in dirs:
+                unresolved.append((f, target, joined))
+    pointers = local_only(root, sorted({j for _, _, j in unresolved}))
+    return [("dead-body-link", f, target) for f, target, j in unresolved if j not in pointers]
+
+
 def check_frontmatter(root, f):
     name = PurePosixPath(f).name
     if not f.endswith(".md") or name == "CLAUDE.md" or name in GENERATED:
@@ -179,6 +235,10 @@ def run(root):
         findings += check_folder(root, d, names[d], subdirs.get(d, set()))
     for f in files:
         findings += check_frontmatter(root, f)
+    # index.md entries are already checked by check_folder (indexed-entry-missing).
+    prose = [f for f in files if f.endswith(".md") and f not in GENERATED
+             and PurePosixPath(f).name != "index.md"]
+    findings += check_body_links(root, prose)
     findings.sort(key=lambda x: (ORDER.index(x[0]) if x[0] in ORDER else len(ORDER), x[1]))
     return findings, len(names), len(files)
 

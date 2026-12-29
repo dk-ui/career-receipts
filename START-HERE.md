@@ -22,7 +22,7 @@ a job search when one comes.
   Anthropic). Sign in with your Claude account.
 - **git and python3.** You may already have them. Claude checks during setup and walks you
   through anything missing. On a Mac it's one installer, about 5 minutes.
-- **Node.js** only if you later add the optional job-search engine.
+- **Node.js** (22.19 or newer) only if you add the optional job-search engine.
 
 ## Setup: about 15 minutes
 
@@ -55,7 +55,12 @@ photos, a private backup, prep for your next review.
 If you're looking, Claude can install [career-ops](https://github.com/santifer/career-ops),
 an open-source job-search engine, inside this folder. It scans company job boards, scores
 postings against your background, and writes a tailored CV for each one, all from this
-vault. Say **"what's next"** until it's offered, or ask for it.
+vault. Tell Claude
+during setup that you're job hunting and it's offered straight after your CV, or say
+**"add the job-search engine"** any time.
+
+When you get an offer or plan to leave a job, say **"I'm leaving"**. Claude walks you through
+what to save, who to ask for a reference, and what to check before you lose access.
 
 ## Costs: read this once
 

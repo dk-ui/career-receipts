@@ -4,10 +4,14 @@ Adds the vault's common frontmatter contract (type, updated, links, status) to
 every markdown file. Idempotent. Never overwrites existing keys except `links:`,
 which is derived from the body and refreshed every run. See CLAUDE.md
 "Frontmatter contract". The pre-commit hook runs this; you rarely need to.
+
+  --stamp-staged   set `updated:` to today on the .md files staged for this commit
+                   (the hook uses it). Without it, an existing `updated:` is left alone.
 """
 import os
 import re
 import subprocess
+import sys
 from datetime import date
 
 # repo root = parent of tools/. Derived, not hardcoded, so this runs on a CI
@@ -123,8 +127,17 @@ def existing_keys(fm_body):
 def fmt_list(items):
     return "[" + ", ".join(items) + "]"
 
+def staged_md():
+    """The .md files in the commit being made (added, copied or modified)."""
+    return set(subprocess.run(
+        ["git", "-C", ROOT, "-c", "core.quotePath=false", "diff", "--cached", "--name-only",
+         "--diff-filter=ACM", "--", "*.md"],
+        capture_output=True, text=True, check=True).stdout.splitlines())
+
 def main():
     changed, skipped = [], []
+    stamped = staged_md() if "--stamp-staged" in sys.argv else set()
+    today = date.today().isoformat()
     tracked = tracked_files()
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if d not in EXCLUDE_DIRS and not d.startswith(".")]
@@ -167,6 +180,10 @@ def main():
             fm_refreshed = False
             if "links" in have:
                 fm_body, fm_refreshed = replace_key(fm_body, "links", desired_links)
+            # Insert-only would freeze `updated:` at the file's first commit.
+            if relpath in stamped and "updated" in have:
+                fm_body, bumped = replace_key(fm_body, "updated", today)
+                fm_refreshed = fm_refreshed or bumped
 
             if not new_lines and not fm_refreshed:
                 continue

@@ -9,7 +9,8 @@ links: []
 **For humans:** this file builds a private, AI-maintained record of your whole working life:
 every job, project and degree, the files that prove what you did, and a CV where every number
 traces back to evidence. Use it for reviews, promotion cases and job searches. It's the
-no-clone version of this repository: the same vault, built from one prompt. Free to use, copy
+no-clone version of this repository: the core vault, built from one prompt. The downloadable
+version also has a checklist for leaving a job, facts files and extra checks. Free to use, copy
 and adapt (MIT).
 
 **How to use it:**
@@ -397,7 +398,8 @@ not a complete vault.
 
 # Part C — Deepen (one item per "what's next", then stop)
 
-Pick the first item not yet done, do only that one, and stop.
+Pick the first item not yet done, do only that one, and stop. If they're job hunting now, do
+item f first.
 
 - **a. Work history.** "Walk me through your history, newest first: just organization,
   title and rough dates." Include freelance work, school, volunteering and side projects
@@ -425,8 +427,8 @@ Pick the first item not yet done, do only that one, and stop.
 - **f. Optional: the job-search engine.** Offer
   [career-ops](https://github.com/santifer/career-ops) (open source, MIT). It scans company
   job boards, scores postings against the owner, and tailors a CV for each one. It needs
-  Node 18.17+.
-  - Clone it into `career-ops/` inside the vault (already gitignored). Run `npm install`,
+  Node 22.19 or newer.
+  - Clone release `career-ops-v2.0.0` (`git clone --branch`) into `career-ops/` inside the vault (already gitignored). Run `npm install`,
     then `node doctor.mjs --json --init-templates`.
   - From then on, the live CV is `career-ops/cv.md`. Write a `sync-career-ops` skill that
     **pulls back before it pushes:**

@@ -1,6 +1,6 @@
 ---
 name: setup-vault
-description: First-run setup for this career vault, in two parts. Fast start gets the owner from zero to an honest CV, built from what they already have, in about 15 minutes; deepen (later, at their pace) builds the full record, a private backup, and optional extras like the career-ops job-search engine. Use when profile/README.md says status not-set-up, or the owner says "set me up", "start", "get started", "what do I do", or "what's next".
+description: First-run setup for this career vault, in two parts. Fast start gets the owner from zero to an honest CV, built from what they already have, in about 15 minutes; deepen (later, at their pace) builds the full record, a private backup, and optional extras like the career-ops job-search engine. Use when profile/README.md says status not-set-up, or the owner says "set me up", "start", "get started", "what do I do", "what's next", or "add the job-search engine".
 ---
 
 # Setup
@@ -118,13 +118,21 @@ Remove their rows from the root `index.md`, and commit `chore: remove template s
 
 Set `profile/README.md` frontmatter `status:` to `active` and commit `chore: fast start done`.
 
-Close with: "Your vault is running. Drop files in **inbox** whenever you have them and say
+**If they're job hunting now** (question 3), say so and offer the next step instead of the
+close below: "Your CV is ready. Next I can add the job-search engine, which finds openings,
+scores them against your background and tailors your CV to each one. It takes about 10
+minutes. Want to do that now?" On yes, go to Part 2 item f.
+
+Otherwise close with: "Your vault is running. Drop files in **inbox** whenever you have them and say
 **file my inbox**. Whenever you have 20 minutes, come back and say **what's next**, and
 we'll fill in your history one step at a time."
 
 # Part 2 — Deepen (one item per session, at their pace)
 
-When they say "what's next", pick the first undone item, do it, and stop. Don't run the
+When they say "what's next", pick the first undone item, do it, and stop. **If they're
+job hunting now (`profile/README.md` says), do f first, then the rest in order.** "Add the
+job-search engine" goes straight to f. The search engine works from
+the CV they already have, and each later step makes it better. Don't run the
 whole list at once.
 
 **a. History.** "Walk me through your work history, newest first. Just organization, title,
@@ -165,15 +173,31 @@ as a `doc` in the current chapter. Nothing is sent for them.
 **f. Optional: a job-search engine.** Only if they're looking or expect to soon. Offer
 [career-ops](https://github.com/santifer/career-ops) (open source, MIT): it scans company job
 boards, scores postings against their background, and tailors a CV for each one. It needs
-Node 18.17+ (nodejs.org → LTS installer; send them there, don't install silently).
+**Node 22.19 or newer** (`node --version`; if it's missing or older, send them to nodejs.org
+→ LTS installer, don't install silently, then have them quit and reopen VS Code).
 
 ```bash
-git clone https://github.com/santifer/career-ops.git career-ops
+# this release is the one this template was tested with
+git clone --branch career-ops-v2.0.0 https://github.com/santifer/career-ops.git career-ops
 cd career-ops && npm install    # also downloads Chromium, used to render CV PDFs
 node doctor.mjs --json --init-templates
 ```
 
-`career-ops/` is gitignored here and is its own repo. Then run `sync-career-ops`. From now on
+`career-ops/` is gitignored here and is its own repo. Then run `sync-career-ops`, which
+fills in its CV and profile from the vault, so skip career-ops' own CV questions. Ask only for
+what it still needs: target titles, salary range, and where they can work. Finish with
+`node doctor.mjs --json`: `onboardingNeeded` should be `false`. If career-ops later offers to
+update itself, it's fine to say no.
+
+The company list it starts with is mostly tech companies. If that isn't their field, offer to
+replace it in `portals.yml` with 15 to 20 employers they'd work for, then check them with
+`node verify-portals.mjs`.
+
+career-ops also offers a **Map** that searches a shared list of companies. It sends their
+job-title searches (never the CV) to the career-ops service, so leave it off unless they say
+yes. The same goes for its plugins and anything that asks for a key.
+
+From now on
 `career-ops/cv.md` is the live CV. Tell them: "Open a second VS Code window on the
 **career-ops** folder and paste a link to a job you're interested in. It scores the posting
 and writes a tailored CV." Say plainly that evaluations use their Claude plan.

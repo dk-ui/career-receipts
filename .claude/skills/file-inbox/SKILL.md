@@ -85,3 +85,21 @@ down is one nobody will find again.
 
 Tell the owner, in a few lines: what got filed where, which gaps closed, what you left out
 and why, and any question you still need answered.
+
+## Done when
+
+Run these before saying the inbox is filed. If one fails, fix it and run it again.
+
+- [ ] `ls -A inbox/` shows only `README.md` and `index.md` (ignore `.DS_Store`, and anything you told the owner is
+      waiting on their answer).
+- [ ] `python3 tools/vault_integrity.py` reports nothing about the folders you filed into.
+- [ ] Each new index row says what the file holds, written from reading the file.
+- [ ] You read the destination's gap list, and the commit message names the gap it closed or
+      says "no gap".
+- [ ] If a chapter's flag moved, `chapters/README.md` and `chapters/index.md` show the same flag.
+- [ ] `git show --stat HEAD` lists only the filed files and the docs you changed.
+
+## Fixes
+
+When a check above fails, or the owner corrects the result, fix this playbook in the same turn:
+change the step that let it happen, and log one line here (newest first).

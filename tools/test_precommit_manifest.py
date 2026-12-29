@@ -7,6 +7,8 @@ gen_manifest, then re-stages. gen_manifest reads the git index, so the re-stage 
 happen BEFORE it, or the manifest is built from stale links and a fresh clone calls it stale. This test pins
 that ordering. Run: python3 -m unittest discover tools
 """
+from __future__ import annotations
+
 import shutil
 import subprocess
 import tempfile
