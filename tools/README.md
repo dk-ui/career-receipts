@@ -16,6 +16,7 @@ can stop a commit; everything else reports. See [CLAUDE.md](../CLAUDE.md) "Gates
 | `add_frontmatter.py` | Fills in each `.md` file's frontmatter; refreshes `links:` every run, and `updated:` on files being committed | No |
 | `gen_manifest.py` | Writes `MANIFEST.md`; `--check` fails on a stale manifest or dead link | No (`--check` exits 1) |
 | `claims_check.py` | Lists CV numbers with no ledger row, or only a 🔴 one; `--cv PATH` checks another CV | No (`--strict` exits 1) |
+| `ats_check.py` | Pulls the text out of a finished PDF or Word resume and compares it with the CV | No |
 | `update_vault.py` | Updates the machinery from a newer copy of the template; never the owner's files | No |
 | `vault_integrity.py` | Files no `index.md` registers, missing README/index pairs, links to missing files, frontmatter breaks | No (`--strict` exits 1) |
 

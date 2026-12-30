@@ -117,13 +117,56 @@ class UpdateVault(unittest.TestCase):
         with self.assertRaises(SystemExit):
             uv.main([self.tmp])
 
+    def link(self, source, target):
+        try:
+            os.symlink(source, target)
+        except OSError:
+            self.skipTest("this computer doesn't allow symlinks")
+
+    def test_symlinked_folder_is_not_written_through(self):
+        outside, tools = os.path.join(self.tmp, "outside"), os.path.join(self.vault, "tools")
+        shutil.move(tools, outside)
+        self.link(outside, tools)
+        self.commit()
+        with self.assertRaises(SystemExit):
+            self.run_update("--apply")
+        self.assertEqual(os.listdir(outside), ["a.py"])
+
+    def test_failure_partway_puts_everything_back(self):
+        real, calls = shutil.copyfile, []
+
+        def fail_third(src, dst):
+            calls.append(dst)
+            if len(calls) == 3:
+                raise PermissionError("locked")
+            return real(src, dst)
+        self.addCleanup(setattr, uv.shutil, "copyfile", real)
+        uv.shutil.copyfile = fail_third
+        with self.assertRaises(SystemExit) as stop:
+            self.run_update("--apply")
+        self.assertIn("put back", str(stop.exception))
+        status = subprocess.run(["git", "-C", self.vault, "status", "--porcelain"],
+                                capture_output=True, text=True, check=True).stdout
+        self.assertEqual(status, "")
+
+    def test_refuses_without_its_own_history_or_a_saved_copy(self):
+        self.write(self.vault, ".gitignore", ".claude/\n")
+        self.git("rm", "-rq", "--cached", ".claude")
+        self.commit()
+        with self.assertRaises(SystemExit):
+            self.run_update("--apply")
+        shutil.rmtree(os.path.join(self.vault, ".git"))
+        with self.assertRaises(SystemExit):
+            self.run_update("--apply")
+        self.assertEqual(self.read("tools/a.py"), OLD_TOOL)
+
     def test_symlinked_file_is_not_written_through(self):
         outside = os.path.join(self.tmp, "outside.py")
         with open(outside, "w", encoding="utf-8") as f:
             f.write(OLD_TOOL)
         target = os.path.join(self.vault, "tools/a.py")
         os.remove(target)
-        os.symlink(outside, target)
+        self.link(outside, target)
         self.commit()
         self.run_update("--apply")
         with open(outside, encoding="utf-8") as f:

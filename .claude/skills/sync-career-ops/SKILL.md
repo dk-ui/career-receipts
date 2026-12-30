@@ -133,6 +133,11 @@ are the highest-value files to go find.
 
 Then, inside career-ops: `node doctor.mjs --json`. Fix what it flags.
 
+**Applying to something?** Before career-ops tailors a CV, and again on the finished PDF, follow
+`.claude/skills/sync-cv/ats.md`. Compare the PDF with the tailored CV text it was made from, or with
+`career-ops/cv.md` if there is no text copy. Lines cut on purpose while tailoring aren't a problem.
+Missing jobs, dates or contact details are.
+
 ## 9. Save
 
 Commit the vault side (`sync: <what came back>, cv rebuilt`), and `git push` if `origin`

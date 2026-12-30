@@ -82,6 +82,13 @@ def load_record(root):
         return None
 
 
+def inside(vault, path):
+    """False if the file, or a folder above it, is a link leading somewhere else."""
+    parts = path.split("/")
+    expected = os.path.join(os.path.realpath(vault), *parts)
+    return os.path.normcase(os.path.realpath(os.path.join(vault, *parts))) == os.path.normcase(expected)
+
+
 def plan(vault):
     known = load_record(NEW)
     if not known:
@@ -98,7 +105,7 @@ def plan(vault):
     result = {"replace": [], "add": [], "yours": [], "removed": []}
     for path in machinery(NEW):
         target = os.path.join(vault, path)
-        if os.path.islink(target) or (os.path.exists(target) and not os.path.isfile(target)):
+        if not inside(vault, path) or (os.path.exists(target) and not os.path.isfile(target)):
             result["yours"].append(path)
         elif not os.path.exists(target):
             # Missing although their version came with it: they removed it on purpose.
@@ -112,22 +119,60 @@ def plan(vault):
 
 
 def apply(vault, result):
-    for path in result["replace"] + result["add"]:
-        target = os.path.join(vault, path)
-        os.makedirs(os.path.dirname(target) or vault, exist_ok=True)
-        shutil.copyfile(os.path.join(NEW, path), target)
-        if path.startswith(".githooks/"):
-            os.chmod(target, 0o755)   # unzipping can drop this, and git then skips the hook
-    shutil.copyfile(os.path.join(NEW, RECORD), os.path.join(vault, RECORD))
+    """Replace and add files. If anything fails partway, put everything back."""
+    before = {}
+    try:
+        for path in result["replace"] + result["add"] + [RECORD]:
+            target = os.path.join(vault, path)
+            before[target] = None
+            if os.path.exists(target):
+                with open(target, "rb") as f:
+                    before[target] = (f.read(), os.stat(target).st_mode)
+            os.makedirs(os.path.dirname(target) or vault, exist_ok=True)
+            shutil.copyfile(os.path.join(NEW, path), target)
+            if path.startswith(".githooks/"):
+                os.chmod(target, 0o755)   # unzipping can drop this, and git then skips the hook
+    except OSError as err:
+        stuck = []
+        for target, saved in before.items():
+            try:
+                if saved is None:
+                    if os.path.exists(target):
+                        os.remove(target)
+                    continue
+                with open(target, "rb") as f:
+                    same = f.read() == saved[0]
+                if not same:
+                    with open(target, "wb") as f:
+                        f.write(saved[0])
+                if os.stat(target).st_mode != saved[1]:
+                    os.chmod(target, saved[1])
+            except OSError:
+                stuck.append(target)
+        note = ("Everything was put back." if not stuck else
+                "These could not be put back, restore them from git:\n  " + "\n  ".join(stuck))
+        sys.exit(f"The update failed: {err}\n{note}")
 
 
-def unsaved(vault):
-    """Machinery with uncommitted edits. Replacing it could not be undone from git."""
-    out = subprocess.run(["git", "-C", vault, "status", "--porcelain", "-z", "--untracked-files=all"],
-                         capture_output=True, text=True)
-    if out.returncode:
-        sys.exit("This vault has no git history, so an update couldn't be undone. Nothing changed.")
-    return [e[3:] for e in out.stdout.split("\0") if len(e) > 3 and is_machinery(e[3:])]
+def check_undoable(vault, result):
+    """Stop unless git holds a saved copy of every file about to be replaced."""
+    def git(*args):
+        return subprocess.run(["git", "-C", vault, *args], capture_output=True, text=True)
+    top = git("rev-parse", "--show-toplevel")
+    if top.returncode or os.path.normcase(os.path.realpath(top.stdout.strip())) != os.path.normcase(vault):
+        sys.exit("This vault has no git history of its own, so an update couldn't be undone. "
+                 "Nothing changed.")
+    if not inside(vault, RECORD):
+        sys.exit(f"{RECORD} is a link to somewhere else. Nothing changed.")
+    status = git("status", "--porcelain", "-z", "--untracked-files=all")
+    if status.returncode:
+        sys.exit("Couldn't read this vault's git history. Nothing changed.")
+    dirty = {e[3:] for e in status.stdout.split("\0") if len(e) > 3 and is_machinery(e[3:])}
+    saved = set(git("ls-tree", "-r", "-z", "--name-only", "HEAD").stdout.split("\0"))
+    dirty |= set(result["replace"]) - saved
+    if dirty:
+        sys.exit("Commit these first, so the update can be undone. Nothing changed:\n  "
+                 + "\n  ".join(sorted(dirty)))
 
 
 def main(argv):
@@ -143,10 +188,7 @@ def main(argv):
         sys.exit("That folder isn't a career vault. Nothing changed.")
     had, result = plan(vault)
     if "--apply" in argv:
-        dirty = unsaved(vault)
-        if dirty:
-            sys.exit("Commit these first, so the update can be undone. Nothing changed:\n  "
-                     + "\n  ".join(dirty))
+        check_undoable(vault, result)
         apply(vault, result)
     done = "--apply" in argv
     print(f"{'Updated' if done else 'Would update'} {had} -> {VERSION}")

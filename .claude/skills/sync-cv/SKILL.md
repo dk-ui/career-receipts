@@ -1,6 +1,6 @@
 ---
 name: sync-cv
-description: Rebuild the live CV (cv.md at the vault root) from the vault, so every number on it traces to an evidence-ledger row. Use when the owner says "update my CV", "sync my CV", "sync" (and career-ops is not installed), after new work is filed, or before a review, promotion case or application. If career-ops is installed, use sync-career-ops instead; it follows these same rules.
+description: Rebuild the live CV (cv.md at the vault root) from the vault, so every number on it traces to an evidence-ledger row. Use when the owner says "update my CV", "sync my CV", "sync" (and career-ops is not installed), after new work is filed, before a review, promotion case or application, or when they need a resume file to send or ask about getting past an ATS. If career-ops is installed, use sync-career-ops instead; it follows these same rules.
 ---
 
 # Sync the CV
@@ -66,7 +66,13 @@ Every number on the CV needs a usable ledger row. For each one listed, add the r
 artifact) or drop the number from the CV. Also report the ledger's open 🔴 gaps, since those
 are the highest-value files to go find.
 
-## 6. Save
+## 6. A file to send
+
+Only when they're applying or ask for one. Read [ats.md](ats.md) first: check the posting's hard
+requirements, make the PDF or Word file, and run `ats_check.py` on it. Look at the file yourself too.
+Never say it's ready while a CHECK line is open. If it says NOT CHECKED, tell them so.
+
+## 7. Save
 
 Commit (`sync: cv rebuilt, <what changed>`), and `git push` if a private `origin` exists.
 Tell the owner in a few lines: what changed on the CV, any numbers you dropped and why, and
@@ -78,6 +84,7 @@ the single most valuable 🔴 gap to go find.
 - [ ] `job-search/cv-last-sync.md` matches the live CV (ignore the `---` block saving adds on top).
 - [ ] No fact the owner had changed by hand was lost (step 1).
 - [ ] Every job title, employer and date matches its chapter.
+- [ ] If a file was made to send, `ats_check.py` reports no CHECK line on it.
 
 ## Fixes
 

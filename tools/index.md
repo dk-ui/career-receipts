@@ -17,6 +17,8 @@ Gate scripts and their tests.
 | `gen_manifest.py` | `MANIFEST.md` generator and checker |
 | `claims_check.py` | CV numbers vs the evidence ledger |
 | `vault_integrity.py` | Index vs disk, frontmatter contract |
+| `ats_check.py` | Tests whether hiring software can read a finished resume |
+| `test_ats_check.py` | Tests: files that would be misread are reported |
 | `update_vault.py` | Updates the machinery from a newer copy; never the owner's files |
 | `template-files.json` | Fingerprints of each released version, so edited files are recognised |
 | `test_update_vault.py` | Tests: updates replace only untouched machinery |

@@ -200,4 +200,5 @@ Ask before spending the owner's money, every time.
 | `sync-cv` | "Update my CV", "sync my CV", or after new work is filed. Rebuilds `cv.md` from the vault |
 | `sync-career-ops` | Only if career-ops is installed: "sync", after a job-search session. Pulls back from career-ops, then pushes a CV built by the `sync-cv` rules |
 | `leave-role` | An offer is close, notice is planned, or a layoff or separation agreement arrives |
+| `sync-cv/ats.md` | Before applying anywhere, or making a resume file to send: what hiring software needs, truthfully |
 | `update-vault` | "Update my vault", or the owner shares a newer `career-vault.zip` |

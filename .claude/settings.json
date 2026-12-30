@@ -7,6 +7,7 @@
       "Bash(python3 tools/privacy_scan.py:*)",
       "Bash(python3 tools/claims_check.py:*)",
       "Bash(python3 tools/vault_integrity.py:*)",
+      "Bash(python3 tools/ats_check.py:*)",
       "Bash(python3 -m unittest discover tools)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
