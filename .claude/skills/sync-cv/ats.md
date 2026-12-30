@@ -26,6 +26,17 @@ number that isn't true to get there, and never hide text in the file.
   the better move may be to skip it or contact a person there first. Never suggest a false answer.
 - **One that's unclear:** ask them.
 
+## Filling in the form
+
+- **Answer every written question, and answer what it asks.** Some systems check long answers
+  automatically, and a blank or unrelated one can be marked as not meeting the criteria.
+  ✔ [Ashby](https://docs.ashbyhq.com/ai-assisted-application-review)
+- **Use their true current location, and their own phone number and email.** Some employers run fraud
+  checks that compare the location with the phone number and internet address. A mismatch can be
+  flagged, though a flag isn't proof of fraud. If theirs won't match for an honest reason, such as a
+  recent move, suggest they say so in the application.
+  ✔ [Greenhouse](https://support.greenhouse.io/hc/en-us/articles/42738009117467-Fraud-Detection)
+
 ## The file
 
 - PDF exported from text, or `.docx`. If the form asks for one, use that.
