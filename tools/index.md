@@ -17,6 +17,9 @@ Gate scripts and their tests.
 | `gen_manifest.py` | `MANIFEST.md` generator and checker |
 | `claims_check.py` | CV numbers vs the evidence ledger |
 | `vault_integrity.py` | Index vs disk, frontmatter contract |
+| `update_vault.py` | Updates the machinery from a newer copy; never the owner's files |
+| `template-files.json` | Fingerprints of each released version, so edited files are recognised |
+| `test_update_vault.py` | Tests: updates replace only untouched machinery |
 | `test_add_frontmatter.py` | Tests: `updated:` follows a file's commits |
 | `test_privacy_scan.py` | Tests: what the gate blocks and lets through |
 | `test_claims_check.py` | Tests: unsourced and 🔴-only CV numbers are reported |

@@ -6,6 +6,7 @@
 set -e
 cd "$(dirname "$0")"
 here="$(pwd)"
+python3 tools/update_vault.py --record   # commit the result before releasing
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 

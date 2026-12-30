@@ -144,6 +144,7 @@ an empty folder.
 | `update my CV` | Your CV is rebuilt from the vault, and any number without proof is flagged |
 | `add the job-search engine` | Finds openings, scores them against your background and tailors your CV to each one |
 | `I'm leaving` | A checklist for leaving a job: references, proof, pay and paperwork, before you lose access |
+| `update my vault` | Gets the newest instructions and checks. Your jobs, proof and CV aren't touched |
 | `what's next` | One step deeper: history, old files, backup, review prep |
 | Just tell it | "I led the move to the new scheduling system last spring" gets written into the right chapter |
 
@@ -238,7 +239,8 @@ numbers from your vault.
 ├── resumes/  cover-letters/  job-search/
 ├── tools/                 privacy check, generators, claims check, tests (Python, no installs)
 ├── .githooks/             the checks that run before every save and upload
-├── .claude/skills/        setup-vault, file-inbox, add-chapter, sync-cv, sync-career-ops, leave-role
+├── .claude/skills/        setup-vault, file-inbox, add-chapter, sync-cv, sync-career-ops, leave-role,
+│                          update-vault
 ├── examples/sample-vault/ a fictional filled-in vault (removed at setup)
 └── SETUP-PROMPT.md        build it from one prompt instead
 ```

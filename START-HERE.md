@@ -59,6 +59,9 @@ vault. Tell Claude
 during setup that you're job hunting and it's offered straight after your CV, or say
 **"add the job-search engine"** any time.
 
+Say **"update my vault"** now and then to get the newest version. It never touches your jobs,
+proof or CV.
+
 When you get an offer or plan to leave a job, say **"I'm leaving"**. Claude walks you through
 what to save, who to ask for a reference, and what to check before you lose access.
 
