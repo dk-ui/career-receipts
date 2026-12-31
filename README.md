@@ -52,6 +52,16 @@ when one comes. You drop files in, and Claude does the sorting.
 Castellane, an invented operations lead, and shows four jobs, an evidence ledger and a CV
 where every number is sourced.
 
+## What a job search looks like with it
+
+<p align="center">
+  <img src=".github/assets/job-sweep.png" alt="A line of 412 open roles narrows to 8. Robin's pay floor stops 158, location 137, dealbreakers 64, asks the record can't show 41, and closed postings 4." width="100%">
+  <br><sub>A made-up illustration: Robin, the roles and every number are invented. Finding openings needs the optional job-search engine.</sub>
+</p>
+
+The full page, with the proof and the weak spot behind each pick, is
+[`examples/job-sweep/index.html`](examples/job-sweep/index.html). Download that file and open it in your browser.
+
 ## How it works
 
 ```mermaid

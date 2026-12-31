@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Career vault job sweep</title>
+<meta name="claude:search" content="A one-page demo of a career vault running a job search for an invented candidate, Robin Castellane. A transit-style line shows 412 open roles narrowing to 8 as each saved rule stops some of them, then the top three roles with the proof behind each and the gap in each. For reading, with nothing to fill in.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#101010,#f4f4f2);--soft:light-dark(#4c4c4c,#b9bdc4);--rule:light-dark(#d9d9d9,#333a44);--red:light-dark(#d81f19,#ff6a63);--blue:light-dark(#0a5cff,#6ea0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(26px,3vw,36px)}h3{font-size:22px}
+.band{padding:clamp(32px,5vw,64px) max(16px,calc((100vw - 1160px)/2),4vw)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center}
+.lead{font-size:18px;margin-top:18px}.note{margin-top:18px;color:var(--soft);font-size:15px}
+.ask{margin-top:24px;padding:14px 18px;background:#0a5cff;color:#fff;border-radius:18px 18px 18px 4px;font-weight:600;width:fit-content}
+#line{list-style:none}
+#line li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:0 18px;min-height:92px}
+#line svg{display:block;width:72px;height:0;min-height:100%}
+#line b{font-weight:800;font-size:18px;line-height:1.2;display:block}
+#line .t{padding:14px 0 16px}#line .t span{display:block;color:var(--soft);font-size:15px;line-height:1.4}
+#line .n{padding-top:12px;text-align:right;font-weight:800;font-size:22px;line-height:1.1;color:var(--red);font-variant-numeric:tabular-nums}
+#line .n small{display:block;font-size:13px;font-weight:600}
+#line .end b{font-size:26px}#line .end .n,#line .start .n{color:var(--ink)}#line .start b{font-size:22px}
+.blue{background:#0a5cff;color:#fff}.blue p{margin-top:12px;max-width:62ch}
+#jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,44px);margin-top:32px}
+#jobs article{border-top:6px solid #fff;padding-top:16px}
+#jobs dl{margin:16px 0 0}#jobs dt{font-weight:800;margin-top:14px}#jobs dd{margin:2px 0 0}#jobs dd+dd{margin-top:8px}
+.left{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+.left p{margin-top:12px;max-width:62ch}
+.claim{background:#ffb400;color:#101010;padding:clamp(20px,3vw,32px);border-radius:12px}
+.claim h3{font-size:24px}
+.foot{border-top:1px solid var(--rule);color:var(--soft);font-size:15px;padding-block:24px}
+@media(max-width:860px){.hero,.left,#jobs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#line li{grid-template-columns:64px minmax(0,1fr) auto;gap:0 10px}#line svg{width:64px}}
+</style></head><body>
+<main>
+<section class="band hero">
+<div>
+<h1>412 open roles in, 8 worth a look</h1>
+<p class="lead">A job board search only knows the words you type. This one also knew Robin’s pay floor, limits and proof, because they were already written down in a private career vault.</p>
+<p class="ask">“Find me jobs I could get an interview for.”</p>
+<p class="note">Robin Castellane is invented. So are the employers, the roles and every number on this page.</p>
+</div>
+<ol id="line"></ol>
+</section>
+<section class="band blue">
+<h2>Each pick comes with its proof and its weak spot</h2>
+<p>These are the top three of the eight. The proof is a file in the vault, not a line Claude wrote to sound good.</p>
+<div id="jobs"></div>
+</section>
+<section class="band left">
+<div class="claim"><h3>Left off: “Cut inventory shrink 15% across the region”</h3><p>No file backs this yet, so it stays off the CV and out of every application. The vault lists it as a gap: the old shrink report may be in an email export.</p></div>
+<div><h2>It leaves out what Robin can’t prove</h2>
+<p>Every number on the CV points to a file, to written-out math, or to a note saying it’s from memory. A number with none of those is never used.</p>
+<p>Claude finds, sorts and explains. It doesn’t apply or message anyone. Robin decides, and a good match is still not a promise of an interview.</p></div>
+</section>
+</main>
+<footer class="band foot">A made-up example of a career vault: a private folder that Claude reads before it answers.</footer>
+<script>{
+const stops=[
+["Pay floor of $145K",158,"Warehouse Manager, $92–110K","Rule from Robin’s profile"],
+["Columbus or remote, no move before 2027",137,"Director of Operations, on site in Reno","Rule from Robin’s profile"],
+["No permanent nights, no reporting-only jobs",64,"Night Network Director","Rule from Robin’s profile"],
+["Asks for something the record can’t show",41,"VP Operations, 15 years required","Checked against Robin’s evidence ledger"],
+["Posting already closed",4,"Head of Fulfillment, filled last week","Checked on the employer’s page"]];
+const total=412,w=n=>4+n/total*34,cx=21;let left=total;
+const row=(cls,svg,t,s,n,l)=>`<li class="${cls}"><svg aria-hidden="true">${svg}</svg><div class="t"><b>${t}</b><span>${s}</span></div><div class="n">${n}<small>${l}</small></div></li>`;
+const bar=(y,h,k)=>`<rect x="${cx-k/2}" y="${y}" width="${k}" height="${h}" fill="var(--ink)"/>`;
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--bg)" stroke="${c}" stroke-width="5"/>`;
+let h=row("start",bar(26,300,w(total))+dot(cx,26,16,"var(--ink)"),"Every open role found","Gathered from employers’ own job pages",total,"roles");
+for(const [t,out,eg,src] of stops){const a=w(left);left-=out;const b=w(left),k=Math.max(3,out/total*34);
+h+=row("",bar(0,27,a)+bar(26,300,b)+`<path d="M${cx} 18L${cx+28} 46H${cx+38}" fill="none" stroke="var(--red)" stroke-width="${k}" stroke-linejoin="round"/>`+`<path d="M${cx+39} 32V60" stroke="var(--red)" stroke-width="6"/>`,t,`Stopped: ${eg}. ${src}.`,"−"+out,left+" left")}
+h+=row("end",bar(0,26,w(left))+dot(cx,28,16,"var(--blue)"),"Worth Robin’s time","Three picks below, five backups",left,"roles");
+document.getElementById("line").innerHTML=h;
+const jobs=[
+["Director of Operations","Larkmoor Fulfillment","Columbus, hybrid. $155–180K",["Dock-to-stock time down 39% across 3 warehouses. Shown in the 2023 dashboard."],"Wants someone who has run a whole network’s budget. Robin has run three sites."],
+["Head of Fulfillment","Alderwick Medical Supply","Remote. $148–170K",["Mis-picks down 22%. Shown in the 2024 trend chart.","Missed home visits down from 9% to 4%. Shown in a 2021 review."],"Prefers cold-chain experience. The vault has none."],
+["Director of Supply Chain Operations","Tansy & Row Home","Columbus, hybrid. $150–165K",["About $410K a year less overtime. Worked out from the dashboard, with the math saved."],"Retail experience is older, and its best number has no file yet."]];
+document.getElementById("jobs").innerHTML=jobs.map(([r,c,p,e,g])=>`<article><h3>${r}</h3><p>${c.replace("&","&amp;")}<br>${p}</p><dl><dt>Proof</dt>${e.map(x=>`<dd>${x}</dd>`).join("")}<dt>Weak spot</dt><dd>${g}</dd></dl></article>`).join("");
+}</script>
+</body></html>
